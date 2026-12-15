@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d3d1a2">
+<title>法文動詞變化練習</title>
+<meta name="claude:search" content="A French verb conjugation trainer with Traditional Chinese explanations. Type the conjugated form for a random verb, tense and person on a flashcard, get instant feedback, and review mistakes with spaced repetition. Includes color-coded tenses, full conjugation tables, rule cards and progress bars, with a phone-friendly bottom tab bar in sage green with rust red, sky blue and gold accents, like an autumn storybook cover. Similar to a conjugation drill or flashcard app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="動詞變化">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d3d1a2,#1c1f17);--ink:light-dark(#1f1c17,#efecd6);--mut:light-dark(#5c5842,#b8b597);--card:light-dark(#fbf8ec,#282b20);--line:light-dark(#c4c193,#3b3f2e);--soft:light-dark(#e6ebe2,#323627);--sky:light-dark(#d4e3e8,#2b3a3f);--blue:#b5452f;--blue2:light-dark(#b5452f,#e07a56);--gold:light-dark(#b8861a,#e8c45a);--on:light-dark(#fff,#1c1f17);--red:#c0392b;--ok:light-dark(#3f6b3a,#8fc07f);--warn:light-dark(#9a6a00,#e8c45a);--sh:0 1px 2px rgba(60,55,20,.08),0 12px 30px -16px rgba(60,55,20,.35);--safeB:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + var(--safeB))}
+.fr,h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;transition:transform .12s,background .2s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+@media (min-width:760px){body{padding-bottom:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;background:var(--bg);color:var(--ink);padding:calc(18px + env(safe-area-inset-top,0px)) 0 92px;overflow:hidden}
+header .deco{position:absolute;right:22px;top:calc(16px + env(safe-area-inset-top,0px));width:46px;height:46px;color:var(--gold);pointer-events:none}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative}
+header h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0}
+header h1 i{color:var(--blue2)}
+header p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,380px)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.stats b{display:block;font:400 26px/1.1 "DM Serif Display",Georgia,serif}
+.stats span{font-size:12.5px;color:var(--mut)}
+@media(max-width:520px){header{padding-bottom:84px}.stats{width:100%}}
+</style>
+<header>
+  <svg class="deco" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 2l3.2 15.4L40 8l-9.4 12.8L46 24l-15.4 3.2L40 40l-12.8-9.4L24 46l-3.2-15.4L8 40l9.4-12.8L2 24l15.4-3.2L8 8l12.8 9.4z"/></svg>
+  <div class="wrap hd">
+    <div>
+      <h1>Conju<i>gaison</i></h1>
+      <p>法文動詞變化・練習與複習</p>
+    </div>
+    <div class="stats">
+      <div><b id="sN">0</b><span>今天題數</span></div>
+      <div><b id="sA">–</b><span>正確率</span></div>
+      <div><b id="sD">0</b><span>待複習</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + var(--safeB))}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;color:var(--mut);min-height:56px;border-radius:14px}
+nav svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--blue2);font-weight:700}
+nav button[aria-selected=true] svg{stroke-width:2.4}
+@media(min-width:760px){
+ nav{position:static;display:flex;gap:6px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;padding:0;margin-top:-52px;max-width:980px;margin-left:auto;margin-right:auto;padding-left:16px}
+ nav button{flex-direction:row;gap:8px;font-size:15px;color:var(--mut);min-height:44px;padding:0 18px;border-radius:12px 12px 0 0}
+ nav svg{width:18px;height:18px}
+ nav button[aria-selected=true]{background:var(--card);color:var(--ink)}
+ header{padding-bottom:70px}
+}
+</style>
+<nav id="tabs" role="tablist">
+  <button role="tab" data-t="q" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h10"/></svg>練習</button>
+  <button role="tab" data-t="tb" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>查表</button>
+  <button role="tab" data-t="ru" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>規則與進度</button>
+</nav>
+
+<style>
+main.wrap{margin-top:-68px;position:relative}
+@media(min-width:760px){main.wrap{margin-top:0;padding-top:22px}}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);gap:4px}
+.seg button{border:0;border-radius:11px;background:none;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--blue2);color:var(--on)}
+@media(min-width:760px){.seg{display:inline-grid;min-width:340px}}
+.card{position:relative;margin-top:12px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:clamp(20px,4.5vw,34px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--tc,var(--blue2))}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tense{display:inline-flex;align-items:center;gap:8px;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:999px;padding:5px 12px 5px 10px;font-size:14px;font-weight:700}
+.tense::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.tense small{font-weight:400;opacity:.85;font-size:13px}
+.streak{font-size:13.5px;color:var(--mut)}
+.streak b{color:var(--gold);font-size:16px}
+.verb{font-size:clamp(46px,12vw,72px);line-height:1;margin:18px 0 4px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.zh{color:var(--mut);font-size:15.5px}
+.ask{display:flex;align-items:stretch;margin-top:24px;border:2px solid var(--line);border-radius:16px;background:light-dark(#fff,#1f2219);overflow:hidden;transition:border-color .2s}
+.ask:focus-within{border-color:var(--blue2)}
+.ask.ok{border-color:var(--ok)}.ask.bad{border-color:var(--red)}.ask.acc{border-color:var(--warn)}
+.pro{display:flex;align-items:center;padding:0 4px 0 16px;font:400 24px "DM Serif Display",Georgia,serif;color:var(--tc);white-space:nowrap}
+#ans{flex:1;border:0;background:none;font-size:21px;min-height:58px;padding:0 14px 0 8px;outline:none}
+.keys{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.keys::-webkit-scrollbar{display:none}
+.keys button{flex:none;min-width:44px;padding:0;font-size:19px;background:var(--sky);border:0}
+.act{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:16px}
+.pri{background:var(--blue2);border-color:var(--blue2);color:var(--on);font-weight:700;font-size:17px;min-height:52px}
+.sec{min-height:52px;color:var(--mut)}
+#fb:empty{display:none}
+#fb{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.res{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:16px;border-radius:999px;padding:4px 12px}
+.res.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.res.bad{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.res.acc{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.full{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px}
+.full .fr{font-size:clamp(24px,6vw,30px);line-height:1.2}
+.spk{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:0;color:var(--blue2)}
+.spk svg{width:22px;height:22px}
+.row6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;background:var(--sky);border-radius:14px;padding:10px 14px;font-size:15.5px}
+.row6 div{padding:4px 0;overflow-wrap:anywhere}
+.row6 .hl{color:var(--tc);font-weight:700}
+.tip{margin-top:12px;font-size:14.5px;line-height:1.65;color:var(--mut);background:color-mix(in srgb,var(--tc) 6%,transparent);border-radius:12px;padding:10px 12px}
+@media(max-width:340px){.row6{grid-template-columns:1fr}}
+details.set{margin-top:12px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:0 16px}
+details.set summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+details.set[open] summary::after{transform:rotate(-135deg)}
+details.set summary span{color:var(--mut);font-weight:400;font-size:14px;margin-left:auto;margin-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{font-size:14px;color:var(--mut);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chips button{min-height:40px;border-radius:999px;font-size:14.5px;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.chips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.chips button[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:#fff}
+.chips button[aria-pressed=true]::before{background:#fff}
+select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;background:light-dark(#fff,#1f2219)}
+label.ck{display:flex;gap:10px;align-items:center;min-height:48px;font-size:15px}
+label.ck input{width:22px;height:22px;accent-color:var(--blue2);flex:none}
+.empty{text-align:center;padding:40px 24px;color:var(--mut)}
+.empty .fr{font-size:34px;color:var(--ink);margin-bottom:6px}
+</style>
+<main class="wrap">
+<section id="q">
+  <div class="seg" id="mode">
+    <button data-m="p" aria-pressed="true">隨機練習</button>
+    <button data-m="r" aria-pressed="false">錯題複習<span id="dueB"></span></button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="meta"><span class="tense" id="qT"></span><span class="streak" id="stk"></span></div>
+    <div class="verb fr" id="qV"></div>
+    <div class="zh" id="qZ"></div>
+    <div class="ask" id="ask"><span class="pro" id="qP"></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="輸入變化形" aria-label="答案"></div>
+    <div class="keys" id="keys"></div>
+    <div class="act">
+      <button class="pri" id="go">檢查</button>
+      <button class="sec" id="giveup">看答案</button>
+    </div>
+    <div id="fb"></div>
+  </div>
+  <div class="card empty" id="noDue" hidden><div class="fr">Bravo !</div>目前沒有待複習的錯題。<br>隨機練習答錯的題目會自動排進這裡，<br>答對後隔 1、2、4、8… 天再出現。</div>
+
+  <details class="set" id="setBox">
+    <summary>題目範圍<span id="setSum"></span></summary>
+    <div class="lab">時態（可複選）</div>
+    <div class="chips" id="tChips"></div>
+    <div class="lab">動詞範圍</div>
+    <div style="margin:8px 0 4px"><select id="vs" aria-label="動詞範圍"></select></div>
+    <label class="ck"><input type="checkbox" id="loose"> 忽略重音符號（é 打成 e 也算對）</label>
+  </details>
+</section>
+
+<style>
+.tbtop{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:16px}
+.tbtop .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.tbtop .row label{flex:1 1 200px}
+.tbtop .big{font-size:clamp(36px,9vw,52px);line-height:1;margin:2px 0 4px}
+.info{color:var(--mut);font-size:14.5px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pills span{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:13.5px}
+#only{background:var(--blue2);border-color:var(--blue2);color:var(--on);font-weight:500}
+.jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:0 16px 4px}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;text-decoration:none;color:var(--tc);background:color-mix(in srgb,var(--tc) 11%,transparent);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.tc{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px 8px;border-top:5px solid var(--tc);scroll-margin-top:12px}
+.tc h3{margin:0 0 6px;font-size:16px;color:var(--tc)}
+.tc h3 span{font-weight:400;color:var(--mut);font-size:13.5px;margin-left:6px}
+.tc ul{list-style:none;margin:0;padding:0}
+.tc li{display:flex;gap:10px;min-height:42px;align-items:center;border-top:1px solid var(--line);cursor:pointer}
+.tc li .p{width:4.6em;color:var(--mut);flex:none;font-size:14.5px}
+.tc li .f{font-size:17px;padding:1px 6px;margin-left:-6px;border-radius:6px;transition:background .2s,color .2s;overflow-wrap:anywhere}
+.hid .f:not(.o){background:var(--soft);color:transparent;min-width:120px}
+</style>
+<section id="tb" hidden>
+  <div class="tbtop">
+    <div class="big fr" id="tbN"></div>
+    <div class="info" id="tbZ"></div>
+    <div class="pills" id="tbI"></div>
+    <div class="row">
+      <label><select id="tbV" aria-label="選擇動詞"></select></label>
+      <button id="only">只練這個動詞</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="hide"> 遮住答案，點一下翻開</label>
+    <div class="jump" id="jump"></div>
+  </div>
+  <div class="grid" id="tbG"></div>
+  <p class="info" style="margin-top:14px">點一下任一列可以聽發音（使用手機內建的法語語音）。</p>
+</section>
+
+<style>
+.panel{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px}
+h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
+#ru h2:first-child{margin-top:8px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:40px}
+.bar>span:first-child{font-size:14.5px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--tc);border-radius:6px}
+.bar>span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13.5px;min-width:5.5em}
+.weak{display:flex;flex-wrap:wrap;gap:8px}
+.weak span{background:var(--soft);border-radius:999px;padding:7px 14px;font-family:"DM Serif Display",Georgia,serif;font-size:17px}
+.weak b{font:700 12.5px "Noto Sans TC",sans-serif;color:var(--red);margin-left:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.rule{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px 18px;border-left:5px solid var(--tc)}
+.rule h3{margin:0 0 6px;font-size:17px;color:var(--tc)}
+.rule h3 span{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
+.rule p{margin:6px 0;font-size:15px;line-height:1.7}
+.rule .q{background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:500}
+#reset{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);margin-top:24px;width:100%;max-width:320px}
+</style>
+<section id="ru" hidden>
+  <h2>各時態掌握度</h2>
+  <div class="panel" id="bars"></div>
+  <h2>最常錯的動詞</h2>
+  <div class="panel"><div class="weak" id="weak"></div></div>
+  <h2>時態規則</h2>
+  <div class="rules" id="rules"></div>
+  <button id="reset">清除所有練習紀錄</button>
+  <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
+</section>
+</main>
+
+<script>
+{
+const P=['je','tu','il/elle','nous','vous','ils/elles'];
+const T=[
+ {k:'pres',zh:'現在時',fr:'Présent',c:'#3f7187'},
+ {k:'pc',zh:'複合過去時',fr:'Passé composé',c:'#b5452f'},
+ {k:'imp',zh:'未完成過去時',fr:'Imparfait',c:'#8a5a4a'},
+ {k:'fp',zh:'近未來時',fr:'Futur proche',c:'#4f6b4a'},
+ {k:'fs',zh:'簡單未來時',fr:'Futur simple',c:'#a37a12'},
+ {k:'cond',zh:'條件式現在時',fr:'Conditionnel',c:'#9b4a5a'},
+ {k:'prog',zh:'正在進行',fr:'être en train de',c:'#4a463c'}];
+const TK=Object.fromEntries(T.map(t=>[t.k,t]));
+const RAW=[
+['être','是','irr','suis es est sommes êtes sont','été','a','ser',1],
+['avoir','有','irr','ai as a avons avez ont','eu','a','aur',1],
+['aller','去','irr','vais vas va allons allez vont','allé','e','ir',1],
+['faire','做','irr','fais fais fait faisons faites font','fait','a','fer',1],
+['pouvoir','能夠','irr','peux peux peut pouvons pouvez peuvent','pu','a','pourr',1],
+['vouloir','想要','irr','veux veux veut voulons voulez veulent','voulu','a','voudr',1],
+['devoir','必須；欠','irr','dois dois doit devons devez doivent','dû','a','devr',1],
+['savoir','知道（事實、會做）','irr','sais sais sait savons savez savent','su','a','saur',1],
+['venir','來','irr','viens viens vient venons venez viennent','venu','e','viendr',1],
+['prendre','拿；搭乘；點（餐）','irr','prends prends prend prenons prenez prennent','pris','a','prendr',1],
+['comprendre','理解','irr','comprends comprends comprend comprenons comprenez comprennent','compris','a','comprendr'],
+['apprendre','學習','irr','apprends apprends apprend apprenons apprenez apprennent','appris','a','apprendr'],
+['mettre','放；穿上','irr','mets mets met mettons mettez mettent','mis','a','mettr'],
+['dire','說；告訴','irr','dis dis dit disons dites disent','dit','a','dir'],
+['voir','看見','irr','vois vois voit voyons voyez voient','vu','a','verr'],
+['lire','閱讀','irr','lis lis lit lisons lisez lisent','lu','a','lir'],
+['écrire','寫','irr','écris écris écrit écrivons écrivez écrivent','écrit','a','écrir'],
+['boire','喝','irr','bois bois boit buvons buvez boivent','bu','a','boir'],
+['connaître','認識（人、地方）','irr','connais connais connaît connaissons connaissez connaissent','connu','a','connaîtr'],
+['croire','相信','irr','crois crois croit croyons croyez croient','cru','a','croir'],
+['recevoir','收到','irr','reçois reçois reçoit recevons recevez reçoivent','reçu','a','recevr'],
+['vivre','生活；活著','irr','vis vis vit vivons vivez vivent','vécu','a','vivr'],
+['courir','跑','irr','cours cours court courons courez courent','couru','a','courr'],
+['ouvrir','打開','irr','ouvre ouvres ouvre ouvrons ouvrez ouvrent','ouvert','a','ouvrir'],
+['partir','出發；離開','irr','pars pars part partons partez partent','parti','e','partir'],
+['sortir','出門','irr','sors sors sort sortons sortez sortent','sorti','e','sortir'],
+['dormir','睡覺','irr','dors dors dort dormons dormez dorment','dormi','a','dormir'],
+['devenir','變成','irr','deviens deviens devient devenons devenez deviennent','devenu','e','deviendr'],
+['manger','吃','er*','mange manges mange mangeons mangez mangent'],
+['commencer','開始','er*','commence commences commence commençons commencez commencent'],
+['acheter','買','er*','achète achètes achète achetons achetez achètent',null,'a','achèter'],
+['préférer','比較喜歡','er*','préfère préfères préfère préférons préférez préfèrent'],
+['appeler','打電話；叫','er*','appelle appelles appelle appelons appelez appellent',null,'a','appeller'],
+['envoyer','寄送','er*','envoie envoies envoie envoyons envoyez envoient',null,'a','enverr'],
+['parler','說（語言）；講話','er'],['aimer','喜歡；愛','er'],['adorer','非常喜愛','er'],['habiter','居住','er'],
+['travailler','工作','er'],['regarder','看（注視）','er'],['écouter','聽','er'],['chercher','尋找','er'],
+['trouver','找到','er'],['donner','給','er'],['jouer','玩；演奏','er'],
+['arriver','抵達','er',null,null,'e'],['rester','留下','er',null,null,'e'],['entrer','進入','er',null,null,'e'],
+['tomber','跌倒','er',null,null,'e'],['rentrer','回家','er',null,null,'e'],
+['finir','完成','ir'],['choisir','選擇','ir'],
+['attendre','等待','re'],['vendre','賣','re'],['répondre','回答','re']];
+const GN={irr:'不規則動詞','er*':'第一組 -er・拼字有變化',er:'第一組 -er 規則',ir:'第二組 -ir（finir 型）',re:'-re 規則（attendre 型）'};
+const V=RAW.map(([inf,zh,g,pres,pp,aux,fut,top])=>{
+  const st=inf.slice(0,-2);
+  const E={er:['e','es','e','ons','ez','ent'],'er*':[],ir:['is','is','it','issons','issez','issent'],re:['s','s','','ons','ez','ent']};
+  const p=pres?pres.split(' '):E[g].map(e=>st+e);
+  return {inf,zh,g,p,pp:pp||(g[0]==='e'?st+'é':g==='ir'?st+'i':st+'u'),aux:aux||'a',fut:fut||(g==='re'?inf.slice(0,-1):inf),top:!!top};
+});
+const VI=Object.fromEntries(V.map(v=>[v.inf,v]));
+const vowel=s=>/^[aeiouyhàâéèêëîïôûù]/i.test(s);
+const AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'],AL=['vais','vas','va','allons','allez','vont'];
+const FE=['ai','as','a','ons','ez','ont'],IE=['ais','ais','ait','ions','iez','aient'];
+const addE=(st,e)=>{if(e[0]==='i'){if(st.endsWith('ge'))return st.slice(0,-1)+e;if(st.endsWith('ç'))return st.slice(0,-1)+'c'+e}return st+e};
+function conj(v,t){return P.map((_,i)=>{let f,acc;
+  if(t==='pres')f=v.p[i];
+  else if(t==='imp')f=addE(v.inf==='être'?'ét':v.p[3].slice(0,-3),IE[i]);
+  else if(t==='fs')f=v.fut+FE[i];
+  else if(t==='cond')f=v.fut+IE[i];
+  else if(t==='fp')f=AL[i]+' '+v.inf;
+  else if(t==='prog')f=ET[i]+' en train '+(vowel(v.inf)?"d'":'de ')+v.inf;
+  else if(v.aux==='e'){const b=ET[i]+' '+v.pp,s=i<3?['','e']:i===4?['','e','s','es']:['s','es'];acc=s.map(x=>b+x);f=b+(i<3?'(e)':i===4?'(e)(s)':'(e)s')}
+  else f=AV[i]+' '+v.pp;
+  return {f,acc:acc||[f]}})}
+const pro=(i,f)=>i===0&&vowel(f)?"j'":P[i];
+const full=(i,f)=>{const p=pro(i,f);return p==="j'"?p+f:p+' '+f};
+const plain=(i,f)=>full(i,f).replace(/\((e|s)\)/g,'').replace('il/elle','il').replace('ils/elles','ils');
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+
+const TIP={
+ pres:'現在時：-er 動詞字尾 e / es / e / ons / ez / ent；不規則動詞要個別記。',
+ pc:'複合過去時：avoir 或 être 的現在時 + 過去分詞。',
+ imp:'未完成過去時：nous 的現在時去掉 -ons 當字根，加 ais / ais / ait / ions / iez / aient（只有 être 例外，用 ét-）。',
+ fp:'近未來時：aller 的現在時 + 原形動詞。',
+ fs:'簡單未來時：未來字根 + ai / as / a / ons / ez / ont。',
+ cond:'條件式：和簡單未來時同一個字根，加上未完成過去時的字尾 ais / ais / ait / ions / iez / aient。',
+ prog:'être 的現在時 + en train de + 原形；原形以母音或啞音 h 開頭時 de 縮成 d\'。'};
+const RULES=[
+ ['pres','三組規則字尾：-er → e, es, e, ons, ez, ent；-ir（finir 型）→ is, is, it, issons, issez, issent；-re（attendre 型）→ s, s, —, ons, ez, ent。其餘不規則動詞要個別背。','用自己的話說：為什麼 nous mangeons 中間要多一個 e？'],
+ ['pc','avoir 或 être 的現在時 + 過去分詞。用 être 的主要是表示移動或狀態改變的動詞（aller, venir, partir, arriver, rester, entrer, sortir, tomber, devenir, rentrer…）和代動詞；用 être 時，過去分詞要跟主詞的陰陽性、單複數配合。','如果你是女生，「我昨天去了」要怎麼寫？為什麼？'],
+ ['imp','nous 的現在時去掉 -ons 當字根，加 ais, ais, ait, ions, iez, aient；唯一例外是 être（ét-）。用來描述過去的背景、習慣或持續的狀態。','試著用一句話向朋友解釋：passé composé 和 imparfait 差在哪裡？'],
+ ['fp','aller 的現在時 + 原形動詞，表示即將發生或已經打算好的事，口語非常常用。','Je vais manger 和 Je mangerai，哪一個聽起來比較像「等一下就要做」？'],
+ ['fs','原形動詞當字根（-re 動詞去掉 e）+ ai, as, a, ons, ez, ont。不規則字根要背：ser-, aur-, ir-, fer-, pourr-, voudr-, devr-, saur-, viendr-, verr-, enverr-…','觀察這些詞尾，它們跟 avoir 的現在時有什麼關係？'],
+ ['cond','簡單未來時的字根 + 未完成過去時的字尾（ais, ais, ait, ions, iez, aient）。用於禮貌請求（je voudrais）、假設與建議。','為什麼記住「未來字根 + imparfait 字尾」就能少背一整套變化？'],
+ ['prog','être 的現在時 + en train de + 原形，強調「此刻正在做」。法文一般的現在時本身就可以表示正在進行，這個說法是加強語氣。','Je mange 和 Je suis en train de manger，在什麼情況下你會特別選後者？']];
+
+let S={};try{S=JSON.parse(localStorage.getItem('fvc1')||'{}')||{}}catch(e){S={}}
+S.items=S.items||{};S.log=S.log||{};S.set=S.set||{tenses:['pres','pc','imp','fp','fs','cond'],vs:'all',loose:false};
+const save=()=>{try{localStorage.setItem('fvc1',JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const IV=[0,1,2,4,8,16,30];
+const $=id=>document.getElementById(id);
+const dueKeys=()=>Object.keys(S.items).filter(k=>{const it=S.items[k];return it.w>0&&it.due<=today()&&VI[k.split('|')[0]]});
+let streak=0;
+
+function record(key,ok){
+  const it=S.items[key]||{b:0,due:0,n:0,w:0};it.n++;
+  if(ok){it.b=Math.min(it.b+1,6);it.due=today()+IV[it.b]}else{it.w++;it.b=0;it.due=today()}
+  S.items[key]=it;const d=today(),l=S.log[d]||[0,0];l[0]++;if(ok)l[1]++;S.log[d]=l;save();
+  streak=ok?streak+1:0;stats();
+}
+function stats(){
+  const l=S.log[today()]||[0,0];$('sN').textContent=l[0];$('sA').textContent=l[0]?Math.round(l[1]/l[0]*100)+'%':'–';
+  const d=dueKeys().length;$('sD').textContent=d;$('dueB').textContent=d?' '+d:'';
+  $('stk').innerHTML=streak>1?'連續答對 <b>'+streak+'</b>':'';
+}
+
+const VS=[['all','全部動詞（'+V.length+' 個）'],['top','最常用 10 個'],['irr','不規則動詞'],['er','第一組 -er（含拼字變化）'],['irre','第二組 -ir、-re 規則動詞'],['etre','複合過去時用 être 的動詞']];
+function vsOpts(){$('vs').innerHTML=VS.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+(S.set.vs.startsWith('v:')?'<option value="'+S.set.vs+'">只練 '+S.set.vs.slice(2)+'</option>':'');$('vs').value=S.set.vs;sum()}
+function sum(){const o=$('vs').selectedOptions[0];$('setSum').textContent=S.set.tenses.length+' 種時態・'+(o?o.textContent.replace(/（.*）/,''):'')}
+function chips(){$('tChips').innerHTML=T.map(t=>'<button style="--tc:'+t.c+'" data-k="'+t.k+'" aria-pressed="'+S.set.tenses.includes(t.k)+'">'+t.zh+'</button>').join('');sum()}
+vsOpts();chips();
+$('loose').checked=!!S.set.loose;
+$('tChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,s=S.set.tenses;
+  if(s.includes(k)){if(s.length>1)s.splice(s.indexOf(k),1)}else s.push(k);save();chips();if(mode==='p')next()};
+$('vs').onchange=()=>{S.set.vs=$('vs').value;save();sum();if(mode==='p')next()};
+$('loose').onchange=()=>{S.set.loose=$('loose').checked;save()};
+function pool(){const s=S.set.vs;
+  if(s.startsWith('v:'))return V.filter(v=>v.inf===s.slice(2));
+  return V.filter(v=>s==='all'||(s==='top'&&v.top)||(s==='irr'&&v.g==='irr')||(s==='er'&&v.g[0]==='e')||(s==='irre'&&(v.g==='ir'||v.g==='re'))||(s==='etre'&&v.aux==='e'))}
+
+let mode='p',cur=null,done=false,last='';
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function setQ(v,t,i){const fs=conj(v,t);cur={v,t,i,key:v.inf+'|'+t+'|'+i,fs};done=false;
+  $('card').style.setProperty('--tc',TK[t].c);
+  $('qT').innerHTML=TK[t].zh+' <small>'+TK[t].fr+'</small>';$('qV').textContent=v.inf;$('qZ').textContent=v.zh;
+  $('qP').textContent=pro(i,fs[i].f);$('ans').value='';$('ask').className='ask';$('fb').innerHTML='';$('go').textContent='檢查';last=cur.key}
+function next(){
+  if(mode==='r'){const d=dueKeys();$('card').hidden=!d.length;$('noDue').hidden=!!d.length;if(!d.length)return;
+    let k=d.length>1?rnd(d.filter(x=>x!==last)):d[0];const [inf,t,i]=k.split('|');setQ(VI[inf],t,+i);return}
+  $('card').hidden=false;$('noDue').hidden=true;
+  const pl=pool();let v,t,i,n=0;
+  do{v=rnd(pl);t=rnd(S.set.tenses);i=Math.floor(Math.random()*6)}while(v.inf+'|'+t+'|'+i===last&&++n<20);
+  setQ(v,t,i);
+}
+const norm=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim()
+  .replace(/^(ils\/elles |il\/elle |je |j'|tu |il |elle |on |nous |vous |ils |elles )/,'').trim();
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function check(give){
+  if(done){next();$('ans').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const a=norm($('ans').value);if(!a&&!give){$('ans').focus();return}
+  const f=cur.fs[cur.i],acc=f.acc.map(norm);let r='bad';
+  if(!give){if(acc.includes(a))r='ok';else if(acc.map(strip).includes(strip(a)))r=S.set.loose?'ok':'acc'}
+  record(cur.key,r==='ok');done=true;$('ask').className='ask '+r;$('go').textContent='下一題';
+  const msg={ok:'答對了',acc:'拼字對，重音符號不對',bad:give?'正確答案':'再看一次'}[r];
+  let tip=TIP[cur.t];
+  if(cur.t==='pc'&&cur.v.aux==='e')tip+=' '+cur.v.inf+' 用 être 當助動詞，過去分詞要跟主詞配合：陰性加 e，複數加 s。';
+  if(cur.t==='pres'&&cur.v.g==='er*')tip+=' 注意 '+cur.v.inf+' 有拼字變化。';
+  if(cur.t==='imp'&&/[gç]$/.test(cur.v.p[3].slice(0,-3)))tip+=' 字根結尾的 e 或 ç 只在 a、o 前保留，nous / vous 的 -ions、-iez 前就不需要。';
+  $('fb').innerHTML='<span class="res '+r+'">'+msg+'</span><div class="full"><span class="fr">'+full(cur.i,f.f)+'</span><button class="spk" id="say" aria-label="聆聽發音">'+SPK+'</button></div>'
+   +'<div class="row6">'+cur.fs.map((x,j)=>'<div class="'+(j===cur.i?'hl':'')+'">'+full(j,x.f)+'</div>').join('')+'</div><div class="tip">'+tip+'</div>';
+  $('say').onclick=()=>say(plain(cur.i,f.f));
+  setTimeout(()=>$('go').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+}
+$('go').onclick=()=>check(false);
+$('giveup').onclick=()=>{if(!done)check(true)};
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(false)}});
+$('keys').innerHTML=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë',"'"].map(c=>'<button data-c="'+c+'" aria-label="輸入 '+c+'">'+c+'</button>').join('');
+$('keys').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const a=$('ans');
+  if(document.activeElement!==a)a.focus({preventScroll:true});const s=a.selectionStart??a.value.length,en=a.selectionEnd??s;a.setRangeText(b.dataset.c,s,en,'end')});
+function setMode(m){mode=m;for(const x of $('mode').children)x.setAttribute('aria-pressed',x.dataset.m===m);$('setBox').hidden=m==='r';last='';next()}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+
+$('tbV').innerHTML=V.slice().sort((a,b)=>a.inf.localeCompare(b.inf,'fr')).map(v=>'<option value="'+v.inf+'">'+v.inf+' — '+v.zh+'</option>').join('');
+$('tbV').value='aller';
+$('jump').innerHTML=T.map(t=>'<a href="#t-'+t.k+'" style="--tc:'+t.c+'" data-k="'+t.k+'">'+t.zh+'</a>').join('');
+$('jump').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('t-'+a.dataset.k).scrollIntoView({behavior:'smooth',block:'start'})};
+function table(){const v=VI[$('tbV').value];
+  $('tbN').textContent=v.inf;$('tbZ').textContent=v.zh;
+  $('tbI').innerHTML=[GN[v.g],'過去分詞 '+v.pp,'助動詞 '+(v.aux==='e'?'être':'avoir'),'未來字根 '+v.fut+'-'].map(x=>'<span>'+x+'</span>').join('');
+  $('tbG').className='grid'+($('hide').checked?' hid':'');
+  $('tbG').innerHTML=T.map(t=>'<div class="tc" id="t-'+t.k+'" style="--tc:'+t.c+'"><h3>'+t.zh+'<span>'+t.fr+'</span></h3><ul>'+conj(v,t.k).map((x,i)=>'<li data-s="'+plain(i,x.f).replace(/"/g,'')+'"><span class="p">'+pro(i,x.f)+'</span><span class="f fr">'+x.f+'</span></li>').join('')+'</ul></div>').join('');
+}
+$('tbV').onchange=table;$('hide').onchange=table;
+$('tbG').onclick=e=>{const li=e.target.closest('li');if(!li)return;const f=li.querySelector('.f');
+  if($('hide').checked&&!f.classList.contains('o')){f.classList.add('o');return}say(li.dataset.s)};
+$('only').onclick=()=>{S.set.vs='v:'+$('tbV').value;save();vsOpts();tab('q');setMode('p');scrollTo({top:0,behavior:'smooth'})};
+
+function prog(){
+  const agg={},wv={};for(const [k,it] of Object.entries(S.items)){const [inf,t]=k.split('|');agg[t]=agg[t]||[0,0];agg[t][0]+=it.n;agg[t][1]+=it.n-it.w;if(it.w)wv[inf]=(wv[inf]||0)+it.w}
+  $('bars').innerHTML=T.map(t=>{const a=agg[t.k];const p=a?Math.max(0,Math.round(a[1]/a[0]*100)):0;return '<div class="bar" style="--tc:'+t.c+'"><span>'+t.zh+'</span><i><b style="width:'+p+'%"></b></i><span>'+(a?p+'%・'+a[0]+' 題':'尚未練習')+'</span></div>'}).join('');
+  const w=Object.entries(wv).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('weak').innerHTML=w.length?w.map(([v,n])=>'<span>'+v+'<b>錯 '+n+' 次</b></span>').join(''):'<span style="font-family:inherit;font-size:15px">還沒有錯題紀錄</span>';
+}
+$('rules').innerHTML=RULES.map(([k,b,q])=>'<div class="rule" style="--tc:'+TK[k].c+'"><h3>'+TK[k].zh+'<span class="fr">'+TK[k].fr+'</span></h3><p>'+b+'</p><p class="q">想一想：'+q+'</p></div>').join('');
+let rc=0;$('reset').onclick=()=>{if(!rc){rc=1;$('reset').textContent='再按一次確認清除';setTimeout(()=>{rc=0;$('reset').textContent='清除所有練習紀錄'},4000);return}
+  S.items={};S.log={};save();rc=0;streak=0;$('reset').textContent='已清除';stats();prog()};
+
+function tab(t){for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
+  for(const id of ['q','tb','ru'])$(id).hidden=id!==t;if(t==='tb')table();if(t==='ru')prog()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);scrollTo({top:0})}};
+
+stats();next();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
