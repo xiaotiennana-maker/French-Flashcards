@@ -359,6 +359,59 @@ const plain=(i,f)=>full(i,f).replace(/\((e|s)\)/g,'').replace('il/elle','il').re
 const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 
+
+const FAM=[
+ [['partir','sortir','dormir'],'這組（partir 型）的單數去掉字根最後的子音再加 s / s / t（pars, sors, dors），複數保留子音加 ons / ez / ent（partons, sortons, dormons）。'],
+ [['venir','devenir'],'venir 型有三個字根：單數 vien-（viens, viens, vient），nous / vous 用 ven-（venons, venez），ils / elles 用 vienn-（viennent）。'],
+ [['prendre','comprendre','apprendre'],'prendre 型有三個字根：單數 prend-（prends, prends, prend），nous / vous 用 pren-（prenons, prenez），ils / elles 用 prenn-（prennent）。'],
+ [['pouvoir','vouloir'],'單數用 -x、-x、-t（peux / veux），nous / vous 回到 pouv- / voul-，ils / elles 變成 peuvent / veulent。'],
+ [['devoir','recevoir','boire'],'單數和 ils / elles 用一個字根（dois / doivent、reçois / reçoivent、bois / boivent），nous / vous 用另一個（devons、recevons、buvons）。'],
+ [['ouvrir'],'ouvrir 雖然是 -ir 結尾，現在時卻用 -er 的字尾：e / es / e / ons / ez / ent。'],
+ [['dire'],'dire 的 vous 形式是 dites，不是 disez，這是少數 vous 不以 -ez 結尾的動詞（另外兩個是 êtes、faites）。'],
+ [['faire'],'faire 的 vous 是 faites、ils 是 font，都是例外形式。'],
+ [['être','avoir','aller'],'最常用的不規則動詞，整組直接背起來。'],
+ [['savoir'],'單數 sais / sais / sait，複數回到 sav-：savons, savez, savent。'],
+ [['mettre'],'單數只留一個 t（mets, mets, met），複數是 tt（mettons, mettez, mettent）。'],
+ [['voir','croire'],'nous / vous 的 i 變成 y（voyons, voyez；croyons, croyez），其他人稱用 i。'],
+ [['lire'],'單數 lis / lis / lit，複數字根多一個 s：lisons, lisez, lisent。'],
+ [['écrire'],'單數 écris / écris / écrit，複數字根多一個 v：écrivons, écrivez, écrivent。'],
+ [['connaître'],'單數 connais / connais / connaît（il 的 î 要戴帽子），複數字根是 connaiss-：connaissons, connaissez, connaissent。'],
+ [['vivre'],'單數 vis / vis / vit，複數字根是 viv-：vivons, vivez, vivent。'],
+ [['courir'],'單數 cours / cours / court，複數字根是 cour-：courons, courez, courent。']];
+const ER_NOTE={manger:'nous mangeons 要保留 e，讓 g 在 o 前面維持軟音 /ʒ/。',commencer:'nous commençons 的 c 變成 ç，讓它在 o 前面維持 /s/ 的音。',acheter:'je, tu, il, ils 的 e 變成 è（achète），nous / vous 不變（achetons）。',préférer:'je, tu, il, ils 的第二個 é 變成 è（préfère），nous / vous 不變（préférons）。',appeler:'je, tu, il, ils 的 l 要雙寫（appelle），nous / vous 只有一個 l（appelons）。',envoyer:'je, tu, il, ils 的 y 變成 i（envoie），nous / vous 保留 y（envoyons）。'};
+function tipFor(v,t){
+  const fam=(FAM.find(f=>f[0].includes(v.inf))||[,''])[1];
+  if(t==='pres'){
+    if(v.g==='er')return '第一組 -er 規則動詞：去掉 -er，加 e / es / e / ons / ez / ent。';
+    if(v.g==='er*')return '第一組 -er 動詞，字尾是 e / es / e / ons / ez / ent，但有拼字變化：'+ER_NOTE[v.inf];
+    if(v.g==='ir')return '第二組 -ir 規則動詞（finir 型）：去掉 -ir，加 is / is / it / issons / issez / issent。';
+    if(v.g==='re')return '-re 規則動詞（attendre 型）：去掉 -re，加 s / s / — / ons / ez / ent，il / elle 沒有字尾。';
+    return v.inf+' 是不規則動詞。'+(fam||'需要整組記下來。');
+  }
+  if(t==='pc'){
+    const st=v.inf.slice(0,-2),en=v.inf.slice(-2),exp=en==='er'?st+'é':en==='ir'?st+'i':en==='re'?st+'u':'';
+    const reg=v.pp===exp?(en==='er'?'照 -er 動詞的規則：去掉 -er 加 -é':en==='ir'?'照 -ir 動詞的規則：去掉 -ir 加 -i':'照 -re 動詞的規則：去掉 -re 加 -u'):'';
+    return '複合過去時：助動詞現在時 + 過去分詞。'+v.inf+' 的助動詞是 '+(v.aux==='e'?'être':'avoir')+'，過去分詞是 '+v.pp+(reg?'（'+reg+'）':'（不規則，要背）')+'。'+(v.aux==='e'?'用 être 時，過去分詞要跟主詞配合：陰性加 e，複數加 s。':'');
+  }
+  if(t==='imp'){
+    const st=v.inf==='être'?'ét':v.p[3].slice(0,-3);
+    let x=v.inf==='être'?'être 是唯一例外，字根用 ét-，再加 ais / ais / ait / ions / iez / aient。':'未完成過去時：nous 的現在時 nous '+v.p[3]+' 去掉 -ons，得到字根 '+st+'-，再加 ais / ais / ait / ions / iez / aient。';
+    if(st.endsWith('ge')||st.endsWith('ç'))x+=' 字根結尾的 '+(st.endsWith('ç')?'ç':'e')+' 只在 a、o 前需要，所以 nous '+addE(st,'ions')+'、vous '+addE(st,'iez')+'（i 前面不用）。';
+    return x;
+  }
+  if(t==='fs'||t==='cond'){
+    const end=t==='fs'?'ai / as / a / ons / ez / ont':'ais / ais / ait / ions / iez / aient（和未完成過去時同一套字尾）';
+    let how;
+    if(v.fut===v.inf)how='直接用原形 '+v.inf+' 當字根';
+    else if(v.g==='re'||(v.inf.endsWith('re')&&v.fut===v.inf.slice(0,-1)))how=v.inf+' 去掉最後的 e，字根是 '+v.fut+'-';
+    else if(v.inf==='acheter')how='acheter 的 e 變成 è，未來字根是 achèter-（所有人稱都一樣）';
+    else if(v.inf==='appeler')how='appeler 的 l 雙寫，未來字根是 appeller-（所有人稱都一樣）';
+    else how=v.inf+' 的未來字根不規則，是 '+v.fut+'-（要背）';
+    return (t==='fs'?'簡單未來時':'條件式')+'：'+how+'，加 '+end+'。';
+  }
+  if(t==='fp')return '近未來時：aller 的現在時（vais / vas / va / allons / allez / vont）+ 原形 '+v.inf+'。';
+  return 'être 的現在時 + en train de + 原形；'+(vowel(v.inf)?v.inf+' 以母音或啞音 h 開頭，de 縮成 d\'。':'原形不以母音開頭，de 不用縮寫。');
+}
 const TIP={
  pres:'現在時：-er 動詞字尾 e / es / e / ons / ez / ent；不規則動詞要個別記。',
  pc:'複合過去時：avoir 或 être 的現在時 + 過去分詞。',
@@ -435,10 +488,7 @@ function check(give){
   const f=cur.fs[cur.i],acc=f.acc.map(norm);let r='bad';
   if(!give){if(acc.includes(a))r='ok';else if(acc.map(strip).includes(strip(a)))r=S.set.loose?'ok':'acc'}
   record(cur.key,r==='ok');done=true;$('ask').className='ask '+r;$('go').textContent='下一題';
-  let tip=TIP[cur.t];
-  if(cur.t==='pc'&&cur.v.aux==='e')tip+=' '+cur.v.inf+' 用 être 當助動詞，過去分詞要跟主詞配合：陰性加 e，複數加 s。';
-  if(cur.t==='pres'&&cur.v.g==='er*')tip+=' 注意 '+cur.v.inf+' 有拼字變化。';
-  if(cur.t==='imp'&&/[gç]$/.test(cur.v.p[3].slice(0,-3)))tip+=' 字根結尾的 e 或 ç 只在 a、o 前保留，nous / vous 的 -ions、-iez 前就不需要。';
+  const tip=tipFor(cur.v,cur.t);
   const typed=esc($('ans').value.trim());
   const CHK='<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
   $('shown').className=r;
