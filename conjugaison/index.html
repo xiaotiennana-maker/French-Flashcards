@@ -248,11 +248,9 @@ h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
   <div class="panel"><div class="weak" id="weak"></div></div>
   <h2>時態規則</h2>
   <div class="rules" id="rules"></div>
-  <h2>發音測試</h2>
-  <div class="panel"><p class="info" style="margin-top:0">按下測試，會念出「Bonjour, je m'appelle Tina.」</p><button id="ttsT" class="pri" style="width:100%;max-width:320px">測試發音</button><pre id="ttsI" style="white-space:pre-wrap;font-size:13.5px;color:var(--mut);margin:12px 0 0"></pre></div>
   <button id="reset">清除所有練習紀錄</button>
   <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
-  <p class="info">版本 2026-12-16c</p>
+  <p class="info">版本 2026-12-16d</p>
 </section>
 </main>
 
@@ -375,7 +373,6 @@ const say=t=>{
   try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();if(!VO)pickV();
     UT=new SpeechSynthesisUtterance(t);UT.lang='fr-FR';if(VO)UT.voice=VO;UT.rate=.85;UT.volume=1;
     UT.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('發音失敗（'+(e.error||'原因不明')+'）')};
-    UT.onstart=()=>{const el=document.getElementById('ttsI');if(el)el.textContent+='\n→ 開始朗讀了（如果還是聽不到，問題在手機的音量或靜音設定）'};
     ss.resume();ss.speak(UT);
     if(!VO&&ss.getVoices().length)toast('找不到法語語音，可能會用其他語言的聲音念');
   }catch(e){toast('發音失敗')}};
@@ -557,13 +554,11 @@ function prog(){
   $('weak').innerHTML=w.length?w.map(([v,n])=>'<span>'+v+'<b>錯 '+n+' 次</b></span>').join(''):'<span style="font-family:inherit;font-size:15px">還沒有錯題紀錄</span>';
 }
 $('rules').innerHTML=RULES.map(([k,b,q])=>'<div class="rule" style="--tc:'+TK[k].c+'"><h3>'+TK[k].zh+'<span class="fr">'+TK[k].fr+'</span></h3><p>'+b+'</p><p class="q">想一想：'+q+'</p></div>').join('');
-function ttsInfo(){let x='';try{const ok='speechSynthesis' in window;x+='支援語音朗讀：'+(ok?'是':'否')+'\n';if(ok){const vs=speechSynthesis.getVoices();const fr=vs.filter(v=>/^fr/i.test(v.lang));x+='系統聲音數量：'+vs.length+'\n法語聲音：'+(fr.length?fr.map(v=>v.name+'（'+v.lang+'）').join('、'):'沒有找到')+'\n目前使用：'+(VO?VO.name:'未指定')+'\n'}x+='開啟方式：'+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'主畫面 app':'瀏覽器')}catch(e){x+='讀取失敗：'+e.message}$('ttsI').textContent=x}
-$('ttsT').onclick=()=>{say("Bonjour, je m'appelle Tina.");setTimeout(ttsInfo,300)};
 let rc=0;$('reset').onclick=()=>{if(!rc){rc=1;$('reset').textContent='再按一次確認清除';setTimeout(()=>{rc=0;$('reset').textContent='清除所有練習紀錄'},4000);return}
   S.items={};S.log={};save();rc=0;streak=0;$('reset').textContent='已清除';stats();prog()};
 
 function tab(t){for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
-  for(const id of ['q','tb','ru'])$(id).hidden=id!==t;if(t==='tb')table();if(t==='ru'){prog();ttsInfo()}}
+  for(const id of ['q','tb','ru'])$(id).hidden=id!==t;if(t==='tb')table();if(t==='ru')prog()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.t);scrollTo({top:0})}};
 
 stats();next();
