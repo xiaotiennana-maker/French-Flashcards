@@ -278,6 +278,11 @@ nav button[aria-selected=true]{color:var(--blue2)}
 .pills span,.weak span{background:var(--soft)}
 #reset{background:var(--card)}
 </style>
+<style>
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safeB));z-index:30;max-width:min(92vw,420px);background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(min-width:760px){#toast{bottom:24px}}
+</style>
+<div id="toast" role="status" hidden></div>
 <script>
 {
 const P=['je','tu','il/elle','nous','vous','ils/elles'];
@@ -357,7 +362,18 @@ function conj(v,t){return P.map((_,i)=>{let f,acc;
 const pro=(i,f)=>i===0&&vowel(f)?"j'":P[i];
 const full=(i,f)=>{const p=pro(i,f);return p==="j'"?p+f:p+' '+f};
 const plain=(i,f)=>full(i,f).replace(/\((e|s)\)/g,'').replace('il/elle','il').replace('ils/elles','ils');
-const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+let VO=null,UT=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices();VO=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}};
+if('speechSynthesis' in window){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){speechSynthesis.onvoiceschanged=pickV}}
+let tT;const toast=m=>{const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>el.hidden=true,4000)};
+const say=t=>{
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('這個瀏覽器不支援語音朗讀');return}
+  try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();if(!VO)pickV();
+    UT=new SpeechSynthesisUtterance(t);UT.lang='fr-FR';if(VO)UT.voice=VO;UT.rate=.85;UT.volume=1;
+    UT.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('發音失敗（'+(e.error||'原因不明')+'）')};
+    ss.resume();ss.speak(UT);
+    if(!VO&&ss.getVoices().length)toast('找不到法語語音，可能會用其他語言的聲音念');
+  }catch(e){toast('發音失敗')}};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 
 
