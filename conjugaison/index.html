@@ -260,7 +260,7 @@ h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
   <div class="rules" id="rules"></div>
   <button id="reset">清除所有練習紀錄</button>
   <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
-  <p class="info">版本 2026-12-17d</p>
+  <p class="info">版本 2026-12-17e</p>
 </section>
 </main>
 
@@ -598,6 +598,7 @@ function check(give){
   const note={ok:'',acc:'拼字對了，只是重音符號不對。',bad:''}[r];
   $('fb').innerHTML='<div class="lab">規則</div><div class="tip">'+(note?'<b>'+note+'</b> ':'')+tip+'</div><div class="lab" style="margin-top:14px">所有人稱的變化</div><div class="row6">'+cur.fs.map((x,j)=>'<div class="'+(j===cur.i?'hl':'')+'">'+full(j,x.f)+'</div>').join('')+'</div>';
   if(ex){const [a,b]=ex[3].split('___');$('qS').innerHTML=esc(a)+'<b>'+esc(ex[4])+'</b>'+esc(b)+'<div class="cz">'+esc(ex[5])+'</div>'+(ex[6]?'<div class="exnote">'+esc(ex[6])+'</div>':'')}
+  if(!ex){const e2=EX.find(e=>e[0]===cur.v.inf&&e[1]===cur.t);if(e2){const [x,y]=e2[3].split('___');$('fb').insertAdjacentHTML('afterbegin','<div class="lab">例句</div><div class="tip" style="margin-bottom:14px"><span class="fr" style="font-size:20px;color:var(--ink)">'+esc(x)+'<b style="color:var(--ok);font-weight:400">'+esc(e2[4])+'</b>'+esc(y)+'</span><br>'+esc(e2[5])+'</div>')}}
   const spoken=ex?ex[3].replace('___',ex[4]):plain(cur.i,f.f);
   $('say').onclick=()=>say(spoken);
   setTimeout(()=>$('go').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
