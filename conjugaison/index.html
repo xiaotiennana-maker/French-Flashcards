@@ -97,7 +97,9 @@ main.wrap{margin-top:-68px;position:relative}
 .tense small{font-weight:400;opacity:.85;font-size:13px}
 .streak{font-size:13.5px;color:var(--mut)}
 .streak b{color:var(--gold);font-size:16px}
-.verb{font-size:clamp(46px,12vw,72px);line-height:1;margin:18px 0 4px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.verb{font-size:clamp(46px,12vw,72px);line-height:1;margin:14px 0 4px;letter-spacing:-.01em;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:12px;background:none;border:0;padding:4px 0;min-height:44px;text-align:left;color:inherit;border-radius:12px}
+.verb svg{width:26px;height:26px;color:var(--mut);flex:none}
+.verb:active{color:var(--blue2)}
 .zh{color:var(--mut);font-size:15.5px}
 .ask{display:flex;align-items:stretch;margin-top:24px;border:2px solid var(--line);border-radius:16px;background:light-dark(#fff,#1f2219);overflow:hidden;transition:border-color .2s}
 .ask:focus-within{border-color:var(--blue2)}
@@ -169,7 +171,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--blue2);flex:none}
   </details>
   <div class="card" id="card">
     <div class="meta"><span class="tense" id="qT"></span><span class="streak" id="stk"></span></div>
-    <div class="verb fr" id="qV"></div>
+    <button class="verb fr" id="qV" aria-label="點一下聽原形發音"></button>
     <div class="zh" id="qZ"></div>
     <div class="ask" id="ask"><span class="pro" id="qP"></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="輸入變化形" aria-label="答案"><div id="shown" hidden></div><button class="spk" id="say" hidden aria-label="聆聽發音"></button></div>
     <div class="keys" id="keys"></div>
@@ -207,7 +209,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--blue2);flex:none}
 </style>
 <section id="tb" hidden>
   <div class="tbtop">
-    <div class="big fr" id="tbN"></div>
+    <button class="big fr verb" id="tbN" aria-label="點一下聽原形發音" style="margin:2px 0 4px"></button>
     <div class="info" id="tbZ"></div>
     <div class="pills" id="tbI"></div>
     <div class="row">
@@ -250,7 +252,7 @@ h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
   <div class="rules" id="rules"></div>
   <button id="reset">清除所有練習紀錄</button>
   <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
-  <p class="info">版本 2026-12-16d</p>
+  <p class="info">版本 2026-12-17a</p>
 </section>
 </main>
 
@@ -487,7 +489,7 @@ let mode='p',cur=null,done=false,last='';
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function setQ(v,t,i){const fs=conj(v,t);cur={v,t,i,key:v.inf+'|'+t+'|'+i,fs};done=false;
   $('card').style.setProperty('--tc',TK[t].c);
-  $('qT').innerHTML=TK[t].zh+' <small>'+TK[t].fr+'</small>';$('qV').textContent=v.inf;$('qZ').textContent=v.zh;
+  $('qT').innerHTML=TK[t].zh+' <small>'+TK[t].fr+'</small>';$('qV').innerHTML=esc(v.inf)+SPK;$('qZ').textContent=v.zh;
   $('qP').textContent=pro(i,fs[i].f);$('ans').value='';$('ans').hidden=false;$('shown').hidden=true;$('say').hidden=true;$('shown').innerHTML='';$('ask').className='ask';$('fb').innerHTML='';$('go').textContent='檢查';last=cur.key}
 function next(){
   if(mode==='r'){const all=dueKeys(),pv=pool().map(v=>v.inf),d=all.filter(k=>{const [inf,t]=k.split('|');return pv.includes(inf)&&S.set.tenses.includes(t)});
@@ -537,11 +539,13 @@ $('tbV').value='aller';
 $('jump').innerHTML=T.map(t=>'<a href="#t-'+t.k+'" style="--tc:'+t.c+'" data-k="'+t.k+'">'+t.zh+'</a>').join('');
 $('jump').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('t-'+a.dataset.k).scrollIntoView({behavior:'smooth',block:'start'})};
 function table(){const v=VI[$('tbV').value];
-  $('tbN').textContent=v.inf;$('tbZ').textContent=v.zh;
+  $('tbN').innerHTML=esc(v.inf)+SPK;$('tbZ').textContent=v.zh;
   $('tbI').innerHTML=[GN[v.g],'過去分詞 '+v.pp,'助動詞 '+(v.aux==='e'?'être':'avoir'),'未來字根 '+v.fut+'-'].map(x=>'<span>'+x+'</span>').join('');
   $('tbG').className='grid'+($('hide').checked?' hid':'');
   $('tbG').innerHTML=T.map(t=>'<div class="tc" id="t-'+t.k+'" style="--tc:'+t.c+'"><h3>'+t.zh+'<span>'+t.fr+'</span></h3><ul>'+conj(v,t.k).map((x,i)=>'<li data-s="'+plain(i,x.f).replace(/"/g,'')+'"><span class="p">'+pro(i,x.f)+'</span><span class="f fr">'+x.f+'</span></li>').join('')+'</ul></div>').join('');
 }
+$('qV').onclick=()=>{if(cur)say(cur.v.inf)};
+$('tbN').onclick=()=>say($('tbV').value);
 $('tbV').onchange=table;$('hide').onchange=table;
 $('tbG').onclick=e=>{const li=e.target.closest('li');if(!li)return;const f=li.querySelector('.f');
   if($('hide').checked&&!f.classList.contains('o')){f.classList.add('o');return}say(li.dataset.s)};
