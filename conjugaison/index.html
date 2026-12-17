@@ -85,10 +85,10 @@ nav button[aria-selected=true] svg{stroke-width:2.4}
 <style>
 main.wrap{margin-top:-68px;position:relative}
 @media(min-width:760px){main.wrap{margin-top:0;padding-top:22px}}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);gap:4px}
-.seg button{border:0;border-radius:11px;background:none;font-weight:500;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);gap:4px}
+.seg button{padding:0 6px;border:0;border-radius:11px;background:none;font-weight:500;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--blue2);color:var(--on)}
-@media(min-width:760px){.seg{display:inline-grid;min-width:340px}}
+@media(min-width:760px){.seg{display:inline-grid;min-width:480px}}
 .card{position:relative;margin-top:12px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:clamp(20px,4.5vw,34px);overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--tc,var(--blue2))}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -101,6 +101,12 @@ main.wrap{margin-top:-68px;position:relative}
 .verb svg{width:26px;height:26px;color:var(--mut);flex:none}
 .verb:active{color:var(--blue2)}
 .zh{color:var(--mut);font-size:15.5px}
+.sent{font:400 clamp(24px,6.4vw,32px)/1.35 "DM Serif Display",Georgia,serif;margin:18px 0 4px;overflow-wrap:anywhere}
+.sent .bl{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--bd);margin:0 2px;color:var(--blue2)}
+.sent .hint{font:500 16px "Noto Sans TC",sans-serif;color:var(--tag);background:var(--soft);border-radius:999px;padding:2px 10px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.sent b{color:var(--ok);font-weight:400;border-bottom:2px solid currentColor}
+.cz{margin:8px 0 0;color:var(--mut);font:400 15.5px/1.5 "Noto Sans TC",sans-serif}
+.exnote{margin-top:6px;font:500 14.5px/1.6 "Noto Sans TC",sans-serif;color:var(--tag)}
 .ask{display:flex;align-items:stretch;margin-top:24px;border:2px solid var(--line);border-radius:16px;background:light-dark(#fff,#1f2219);overflow:hidden;transition:border-color .2s}
 .ask:focus-within{border-color:var(--blue2)}
 .ask.ok{border-color:var(--ok)}.ask.bad{border-color:var(--red)}.ask.acc{border-color:var(--warn)}
@@ -158,6 +164,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--blue2);flex:none}
 <section id="q">
   <div class="seg" id="mode">
     <button data-m="p" aria-pressed="true">隨機練習</button>
+    <button data-m="c" aria-pressed="false">例句填空</button>
     <button data-m="r" aria-pressed="false">錯題複習<span id="dueB"></span></button>
   </div>
 
@@ -173,6 +180,7 @@ label.ck input{width:22px;height:22px;accent-color:var(--blue2);flex:none}
     <div class="meta"><span class="tense" id="qT"></span><span class="streak" id="stk"></span></div>
     <button class="verb fr" id="qV" aria-label="點一下聽原形發音"></button>
     <div class="zh" id="qZ"></div>
+    <div class="sent" id="qS" hidden></div>
     <div class="ask" id="ask"><span class="pro" id="qP"></span><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="輸入變化形" aria-label="答案"><div id="shown" hidden></div><button class="spk" id="say" hidden aria-label="聆聽發音"></button></div>
     <div class="keys" id="keys"></div>
     <div class="act">
@@ -252,7 +260,7 @@ h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
   <div class="rules" id="rules"></div>
   <button id="reset">清除所有練習紀錄</button>
   <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
-  <p class="info">版本 2026-12-17c</p>
+  <p class="info">版本 2026-12-17d</p>
 </section>
 </main>
 
@@ -447,7 +455,7 @@ const RULES=[
  ['fp','aller 的現在時 + 原形動詞，表示即將發生或已經打算好的事，口語非常常用。','Je vais manger 和 Je mangerai，哪一個聽起來比較像「等一下就要做」？'],
  ['fs','原形動詞當字根（-re 動詞去掉 e）+ ai, as, a, ons, ez, ont。不規則字根要背：ser-, aur-, ir-, fer-, pourr-, voudr-, devr-, saur-, viendr-, verr-, enverr-…','觀察這些詞尾，它們跟 avoir 的現在時有什麼關係？'],
  ['cond','簡單未來時的字根 + 未完成過去時的字尾（ais, ais, ait, ions, iez, aient）。用於禮貌請求（je voudrais）、假設與建議。','為什麼記住「未來字根 + imparfait 字尾」就能少背一整套變化？'],
- ['prog','être 的現在時 + en train de + 原形，強調「此刻正在做」。法文一般的現在時本身就可以表示正在進行，這個說法是加強語氣。','Je mange 和 Je suis en train de manger，在什麼情況下你會特別選後者？']];
+ ['prog','être 的現在時 + en train de + 原形，強調「此刻正在做」。法文一般的現在時本身就可以表示正在進行，這個說法是加強語氣。表示狀態或能力的動詞（être, avoir, pouvoir, vouloir, devoir, savoir, aimer…）通常不這樣用，所以 app 不會出這些題目。','Je mange 和 Je suis en train de manger，在什麼情況下你會特別選後者？']];
 
 let S={};try{S=JSON.parse(localStorage.getItem('fvc1')||'{}')||{}}catch(e){S={}}
 S.items=S.items||{};S.log=S.log||{};S.set=S.set||{tenses:['pres','pc','imp','fp','fs','cond'],vs:'all',loose:false};
@@ -455,7 +463,8 @@ const save=()=>{try{localStorage.setItem('fvc1',JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
 const IV=[0,1,2,4,8,16,30];
 const $=id=>document.getElementById(id);
-const dueKeys=()=>Object.keys(S.items).filter(k=>{const it=S.items[k];return it.w>0&&it.due<=today()&&VI[k.split('|')[0]]});
+const dueKeys=()=>Object.keys(S.items).filter(k=>{const it=S.items[k],[inf,t]=k.split('|');return it.w>0&&it.due<=today()&&VI[inf]&&!(t==='prog'&&NOPROG_.has(inf))});
+const NOPROG_=new Set(['être','avoir','pouvoir','vouloir','devoir','savoir','connaître','croire','préférer','aimer','adorer']);
 let streak=0;
 
 function record(key,ok){
@@ -484,11 +493,78 @@ function pool(){const s=S.set.vs;
   if(s.startsWith('v:'))return V.filter(v=>v.inf===s.slice(2));
   return V.filter(v=>s==='all'||(s==='top'&&v.top)||(s==='irr'&&v.g==='irr')||(s==='er'&&v.g[0]==='e')||(s==='irre'&&(v.g==='ir'||v.g==='re'))||(s==='etre'&&v.aux==='e'))}
 
+// [動詞, 時態, 人稱(0 je…5 ils), 句子(___ 為空格), 答案, 中文, 提示]
+const EX=[
+['être','pres',2,'Ma sœur ___ très gentille.','est','我妹妹很親切。'],
+['être','pc',2,'Ce voyage ___ inoubliable.','a été','這趟旅行令人難忘。'],
+['être','imp',0,"Quand j'___ petite, j'habitais à Taipei.",'étais','我小時候住在台北。'],
+['être','fp',1,'Demain, tu ___ en retard !','vas être','明天你會遲到！'],
+['être','fs',3,'Dans dix ans, nous ___ à Paris.','serons','十年後我們會在巴黎。'],
+['être','cond',0,'Sans toi, je ___ perdue.','serais','沒有你，我會迷路。'],
+['avoir','pres',3,'Nous ___ un chat noir.','avons','我們有一隻黑貓。'],
+['avoir','pc',0,"Ce matin, j'___ mal à la tête.",'ai eu','今天早上我頭痛。'],
+['avoir','imp',2,'Quand il ___ vingt ans, il habitait à Lyon.','avait','他二十歲時住在里昂。'],
+['avoir','fp',4,"Vous ___ besoin d'un parapluie demain.",'allez avoir','你們明天會需要一把傘。'],
+['avoir','fs',2,"L'année prochaine, elle ___ trente ans.",'aura','明年她就三十歲了。'],
+['avoir','cond',0,"Si je travaillais moins, j'___ plus de temps libre.",'aurais','如果我少工作一點，我會有更多空閒時間。'],
+['aller','pres',0,"Tous les samedis, je ___ à la salle d'escalade.",'vais','每個星期六我都去攀岩館。'],
+['aller','pc',3,'Hier, ma sœur et moi, nous ___ au cinéma.','sommes allées','昨天我和妹妹去看了電影。','主詞是兩個女生，過去分詞要加 es：allées。'],
+['aller','imp',0,"Quand j'étais petite, j'___ à l'école à pied.",'allais','我小時候走路上學。'],
+['aller','fp',3,'Ce soir, nous ___ au restaurant.','allons aller','今晚我們要去餐廳。','aller 的近未來時就是 aller + aller，口語很常用。'],
+['aller','fs',0,"L'été prochain, j'___ en France.",'irai','明年夏天我會去法國。'],
+['aller','cond',0,"Si j'avais de l'argent, j'___ au Japon.",'irais','如果我有錢，我會去日本。','「Si + 未完成過去時，條件式」是表達假設的固定句型。'],
+['faire','pres',3,'Le dimanche, nous ___ du yoga.','faisons','每個星期天我們都做瑜伽。'],
+['faire','pc',1,'Hier soir, tu ___ un gâteau ?','as fait','昨晚你做了蛋糕嗎？'],
+['faire','imp',2,'Quand il ___ beau, nous allions à la plage.','faisait','以前天氣好的時候，我們會去海邊。','描述天氣用 il fait，這裡的 il 不是「他」。'],
+['faire','fp',0,'Demain, je ___ les courses.','vais faire','明天我要去買菜。'],
+['faire','fs',2,'Demain, il ___ froid.','fera','明天會很冷。'],
+['faire','cond',0,'À ta place, je ___ attention.','ferais','換作是我，我會小心一點。'],
+['faire','prog',0,'Ne me dérange pas, je ___ mes devoirs.','suis en train de faire','別吵我，我正在寫作業。'],
+['pouvoir','pres',0,'Est-ce que je ___ ouvrir la fenêtre ?','peux','我可以開窗嗎？'],
+['pouvoir','pc',2,"Finalement, elle ___ partir à l'heure.",'a pu','最後她還是準時出發了。'],
+['pouvoir','imp',0,'Quand j\'étais jeune, je ___ courir dix kilomètres.','pouvais','我年輕時可以跑十公里。'],
+['pouvoir','fp',4,'Bientôt, vous ___ parler français couramment.','allez pouvoir','很快你們就能流利地說法文了。'],
+['pouvoir','fs',1,'Demain, tu ___ te lever plus tard.','pourras','明天你可以晚一點起床。'],
+['pouvoir','cond',4,"___-vous m'aider, s'il vous plaît ?",'pourriez','可以請您幫我一下嗎？','用條件式提問比 pouvez-vous 更有禮貌。'],
+['vouloir','pres',5,'Ils ___ visiter le Louvre.','veulent','他們想參觀羅浮宮。'],
+['vouloir','pc',2,'Elle ___ goûter les macarons.','a voulu','她想嚐嚐馬卡龍。'],
+['vouloir','imp',0,"Quand j'étais petite, je ___ devenir boulangère.",'voulais','我小時候想當麵包師傅。'],
+['vouloir','fp',1,'Après ce voyage, tu ___ rester en France !','vas vouloir','這趟旅行之後，你會想留在法國！'],
+['vouloir','fs',5,'Un jour, ils ___ apprendre le chinois.','voudront','總有一天他們會想學中文。'],
+['vouloir','cond',0,"Je ___ un café, s'il vous plaît.",'voudrais','我想要一杯咖啡，麻煩您。','點餐時用 je voudrais，比 je veux 有禮貌。'],
+['devoir','pres',1,"Tu ___ boire plus d'eau.",'dois','你應該多喝水。'],
+['devoir','pc',3,'Hier, nous ___ attendre le bus pendant une heure.','avons dû','昨天我們得等公車等一個小時。'],
+['devoir','imp',0,'Avant, je ___ me lever à cinq heures pour travailler.','devais','以前我得五點起床去上班。'],
+['devoir','fp',4,'Vous ___ prendre le train de huit heures.','allez devoir','你們得搭八點的火車。'],
+['devoir','fs',2,'La semaine prochaine, elle ___ passer un examen.','devra','下週她必須參加考試。'],
+['devoir','cond',1,'Tu ___ te reposer un peu.','devrais','你應該休息一下。','用條件式給建議，語氣比 tu dois 柔和。'],
+['savoir','pres',4,'Est-ce que vous ___ où est la gare ?','savez','您知道火車站在哪裡嗎？'],
+['savoir','pc',2,"Elle ___ tout de suite que c'était une erreur.",'a su','她馬上就知道那是個錯誤。'],
+['savoir','imp',0,"Je ne ___ pas qu'il pleuvait.",'savais','我不知道外面在下雨。'],
+['savoir','fp',1,'Bientôt, tu ___ nager.','vas savoir','很快你就會游泳了。'],
+['savoir','fs',3,'Demain, nous ___ les résultats.','saurons','明天我們就會知道結果。'],
+['savoir','cond',4,'___-vous où se trouve la poste ?','sauriez','請問您知道郵局在哪裡嗎？','用條件式提問更有禮貌。'],
+['venir','pres',4,"D'où ___-vous ?",'venez','您從哪裡來？'],
+['venir','pc',5,'Mes parents ___ me voir à Paris.','sont venus','我父母來巴黎看我。','parents 是陽性複數，過去分詞加 s：venus。'],
+['venir','imp',2,'Autrefois, ma grand-mère ___ chez nous le dimanche.','venait','以前奶奶每個星期天都會來我們家。'],
+['venir','fp',1,'Tu ___ avec nous ce soir ?','vas venir','你今晚要跟我們一起來嗎？'],
+['venir','fs',5,'Elles ___ à la fête samedi.','viendront','她們星期六會來派對。'],
+['venir','cond',1,"Est-ce que tu ___ si je t'invitais ?",'viendrais','如果我邀請你，你會來嗎？'],
+['prendre','pres',0,'Le matin, je ___ le métro.','prends','早上我搭捷運。'],
+['prendre','pc',3,'Hier, nous ___ un taxi.','avons pris','昨天我們搭了計程車。'],
+['prendre','imp',2,'Avant, il ___ toujours un café le matin.','prenait','以前他早上總是喝一杯咖啡。'],
+['prendre','fp',0,'Je ___ une photo de la tour Eiffel.','vais prendre','我要拍一張艾菲爾鐵塔的照片。'],
+['prendre','fs',4,'Vous ___ le train de dix heures.','prendrez','你們會搭十點的火車。'],
+['prendre','cond',0,'Je ___ bien un dessert.','prendrais','我還滿想來個甜點的。','je prendrais bien… 是「我還滿想要…」的慣用說法。'],
+['prendre','prog',2,'Elle ___ une douche, elle te rappelle plus tard.','est en train de prendre','她正在洗澡，等一下回你電話。']];
+const NOPROG=new Set(['être','avoir','pouvoir','vouloir','devoir','savoir','connaître','croire','préférer','aimer','adorer']);
 let mode='p',cur=null,done=false,last='';
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function setQ(v,t,i){const fs=conj(v,t);cur={v,t,i,key:v.inf+'|'+t+'|'+i,fs};done=false;
+function setQ(v,t,i,ex){const fs=conj(v,t);cur={v,t,i,key:v.inf+'|'+t+'|'+i,fs,ex};done=false;
   $('card').style.setProperty('--tc',TK[t].c);
   $('qT').innerHTML=TK[t].zh+' <small>'+TK[t].fr+'</small>';$('qV').innerHTML=esc(v.inf)+SPK;$('qZ').textContent=v.zh;
+  $('qV').hidden=!!ex;$('qZ').hidden=!!ex;$('qS').hidden=!ex;$('qP').hidden=!!ex;
+  if(ex){const [a,b]=ex[3].split('___');$('qS').innerHTML=esc(a)+'<span class="bl">&nbsp;</span>'+esc(b)+' <span class="hint">'+esc(v.inf)+'</span>'}
   $('qP').textContent=pro(i,fs[i].f);$('ans').value='';$('ans').hidden=false;$('shown').hidden=true;$('say').hidden=true;$('shown').innerHTML='';$('ask').className='ask';$('fb').innerHTML='';$('go').textContent='檢查';last=cur.key}
 function next(){
   if(mode==='r'){const all=dueKeys(),pv=pool().map(v=>v.inf),d=all.filter(k=>{const [inf,t]=k.split('|');return pv.includes(inf)&&S.set.tenses.includes(t)});
@@ -496,8 +572,10 @@ function next(){
     $('card').hidden=!d.length;$('noDue').hidden=!!d.length;if(!d.length)return;
     let k=d.length>1?rnd(d.filter(x=>x!==last)):d[0];const [inf,t,i]=k.split('|');setQ(VI[inf],t,+i);return}
   $('card').hidden=false;$('noDue').hidden=true;
+  if(mode==='c'){let ex=EX.filter(e=>S.set.tenses.includes(e[1]));if(!ex.length)ex=EX;let e,n=0;do{e=rnd(ex)}while(ex.length>1&&e[0]+'|'+e[1]+'|'+e[2]===last&&++n<20);setQ(VI[e[0]],e[1],e[2],e);return}
   const pl=pool();let v,t,i,n=0;
-  do{v=rnd(pl);t=rnd(S.set.tenses);i=Math.floor(Math.random()*6)}while(v.inf+'|'+t+'|'+i===last&&++n<20);
+  do{v=rnd(pl);t=rnd(S.set.tenses);i=Math.floor(Math.random()*6);if(t==='prog'&&NOPROG.has(v.inf))continue;if(v.inf+'|'+t+'|'+i!==last)break}while(++n<60);
+  if(t==='prog'&&NOPROG.has(v.inf))t='pres';
   setQ(v,t,i);
 }
 const norm=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim()
@@ -507,7 +585,7 @@ const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 function check(give){
   if(done){next();$('ans').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest',behavior:'smooth'});return}
   const a=norm($('ans').value);if(!a&&!give){$('ans').focus();return}
-  const f=cur.fs[cur.i],acc=f.acc.map(norm);let r='bad';
+  const ex=cur.ex,f=ex?{f:ex[4],acc:[ex[4]]}:cur.fs[cur.i],acc=f.acc.map(norm);let r='bad';
   if(!give){if(acc.includes(a))r='ok';else if(acc.map(strip).includes(strip(a)))r=S.set.loose?'ok':'acc'}
   record(cur.key,r==='ok');done=true;$('ask').className='ask '+r;$('go').textContent='下一題';
   const tip=tipFor(cur.v,cur.t);
@@ -519,7 +597,9 @@ function check(give){
   $('ans').hidden=true;$('shown').hidden=false;
   const note={ok:'',acc:'拼字對了，只是重音符號不對。',bad:''}[r];
   $('fb').innerHTML='<div class="lab">規則</div><div class="tip">'+(note?'<b>'+note+'</b> ':'')+tip+'</div><div class="lab" style="margin-top:14px">所有人稱的變化</div><div class="row6">'+cur.fs.map((x,j)=>'<div class="'+(j===cur.i?'hl':'')+'">'+full(j,x.f)+'</div>').join('')+'</div>';
-  $('say').onclick=()=>say(plain(cur.i,f.f));
+  if(ex){const [a,b]=ex[3].split('___');$('qS').innerHTML=esc(a)+'<b>'+esc(ex[4])+'</b>'+esc(b)+'<div class="cz">'+esc(ex[5])+'</div>'+(ex[6]?'<div class="exnote">'+esc(ex[6])+'</div>':'')}
+  const spoken=ex?ex[3].replace('___',ex[4]):plain(cur.i,f.f);
+  $('say').onclick=()=>say(spoken);
   setTimeout(()=>$('go').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
 }
 $('go').onclick=()=>check(false);
@@ -535,12 +615,12 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.
 $('tbV').innerHTML=V.slice().sort((a,b)=>a.inf.localeCompare(b.inf,'fr')).map(v=>'<option value="'+v.inf+'">'+v.inf+' — '+v.zh+'</option>').join('');
 $('tbV').value='aller';
 $('jump').innerHTML=T.map(t=>'<a href="#t-'+t.k+'" style="--tc:'+t.c+'" data-k="'+t.k+'">'+t.zh+'</a>').join('');
-$('jump').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('t-'+a.dataset.k).scrollIntoView({behavior:'smooth',block:'start'})};
+$('jump').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=$('t-'+a.dataset.k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
 function table(){const v=VI[$('tbV').value];
   $('tbN').innerHTML=esc(v.inf)+SPK;$('tbZ').textContent=v.zh;
   $('tbI').innerHTML=[GN[v.g],'過去分詞 '+v.pp,'助動詞 '+(v.aux==='e'?'être':'avoir'),'未來字根 '+v.fut+'-'].map(x=>'<span>'+x+'</span>').join('');
   $('tbG').className='grid'+($('hide').checked?' hid':'');
-  $('tbG').innerHTML=T.map(t=>'<div class="tc" id="t-'+t.k+'" style="--tc:'+t.c+'"><h3>'+t.zh+'<span>'+t.fr+'</span></h3><ul>'+conj(v,t.k).map((x,i)=>'<li data-s="'+plain(i,x.f).replace(/"/g,'')+'"><span class="p">'+pro(i,x.f)+'</span><span class="f fr">'+x.f+'</span></li>').join('')+'</ul></div>').join('');
+  $('tbG').innerHTML=T.filter(t=>!(t.k==='prog'&&NOPROG.has(v.inf))).map(t=>'<div class="tc" id="t-'+t.k+'" style="--tc:'+t.c+'"><h3>'+t.zh+'<span>'+t.fr+'</span></h3><ul>'+conj(v,t.k).map((x,i)=>'<li data-s="'+plain(i,x.f).replace(/"/g,'')+'"><span class="p">'+pro(i,x.f)+'</span><span class="f fr">'+x.f+'</span></li>').join('')+'</ul></div>').join('');
 }
 $('qV').onclick=()=>{if(cur)say(cur.v.inf)};
 $('tbN').onclick=()=>say($('tbV').value);
