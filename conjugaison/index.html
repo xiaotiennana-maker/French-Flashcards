@@ -252,7 +252,7 @@ h2{font-size:clamp(26px,6vw,32px);line-height:1.1;margin:28px 0 12px}
   <div class="rules" id="rules"></div>
   <button id="reset">清除所有練習紀錄</button>
   <p class="info">紀錄只存在這台裝置的這個瀏覽器裡，換手機或清除瀏覽資料會消失。</p>
-  <p class="info">版本 2026-12-17a</p>
+  <p class="info">版本 2026-12-17b</p>
 </section>
 </main>
 
@@ -282,7 +282,6 @@ nav button[aria-selected=true]{color:var(--blue2)}
 #reset{background:var(--card)}
 </style>
 <style>
-a.gt{display:inline-flex;align-items:center;min-height:44px;color:var(--blue2);font-weight:500;margin-bottom:4px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safeB));z-index:30;max-width:min(92vw,420px);background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media(min-width:760px){#toast{bottom:24px}}
 </style>
@@ -519,8 +518,7 @@ function check(give){
   $('say').innerHTML=SPK;$('say').hidden=false;
   $('ans').hidden=true;$('shown').hidden=false;
   const note={ok:'',acc:'拼字對了，只是重音符號不對。',bad:''}[r];
-  const gt='https://translate.google.com/?sl=fr&tl=zh-TW&op=translate&text='+encodeURIComponent(plain(cur.i,f.f));
-  $('fb').innerHTML='<a class="gt" href="'+gt+'" target="_blank" rel="noopener">沒聲音？到 Google 翻譯聽「'+plain(cur.i,f.f)+'」</a><div class="lab">規則</div><div class="tip">'+(note?'<b>'+note+'</b> ':'')+tip+'</div><div class="lab" style="margin-top:14px">所有人稱的變化</div><div class="row6">'+cur.fs.map((x,j)=>'<div class="'+(j===cur.i?'hl':'')+'">'+full(j,x.f)+'</div>').join('')+'</div>';
+  $('fb').innerHTML='<div class="lab">規則</div><div class="tip">'+(note?'<b>'+note+'</b> ':'')+tip+'</div><div class="lab" style="margin-top:14px">所有人稱的變化</div><div class="row6">'+cur.fs.map((x,j)=>'<div class="'+(j===cur.i?'hl':'')+'">'+full(j,x.f)+'</div>').join('')+'</div>';
   $('say').onclick=()=>say(plain(cur.i,f.f));
   setTimeout(()=>$('go').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
 }
